@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Suraksha+ | Fully Functional App</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Leaflet Maps CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Local CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- Live Camera Feed -->
+        <video id="cameraBg" playsinline muted class="camera-bg"></video>
+        <div id="cameraOverlay" class="camera-overlay"></div>
+
+        <div class="status-bar" id="statusBar">
+            <div class="status-indicator">
+                <div class="dot green-dot" id="statusDot"></div>
+                <span id="statusText">Safe Environment</span>
+            </div>
+            <div class="status-time" id="clock">12:00</div>
+        </div>
+
+        <main class="content-area">
+
+            <section id="homeScreen" class="screen active">
+                <div class="hero-section">
+                    <h1 class="logo-title">Suraksha<span class="plus">+</span></h1>
+                    <p class="subtitle">Long press or Say "Help Me"</p>
+                </div>
+
+                <div class="premium-feature-pill">
+                    <div class="audio-wave">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <p class="voice-text">Voice Trigger Active</p>
+                </div>
+
+                <div class="sos-wrapper">
+                    <div class="pulse-ring delay-2"></div>
+                    <div class="pulse-ring delay-1"></div>
+                    <div class="pulse-ring"></div>
+                    <button id="sosButton" class="sos-button">
+                        <span class="sos-text">SOS</span>
+                        <span class="sos-sub">SHAKE OR TAP</span>
+                    </button>
+                </div>
+
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="startCamera(true)"
+                        style="background:transparent; cursor:pointer;">
+                        <i class="fas fa-video"></i>
+                        <span>Test Camera</span>
+                    </button>
+                    <button class="action-btn" onclick="shareLocation()"
+                        style="background:transparent; cursor:pointer;">
+                        <i class="fas fa-share-alt"></i>
+                        <span>Share Location</span>
+                    </button>
+                </div>
+            </section>
+
+            <section id="emergencyScreen" class="screen emergency-content">
+                <div class="emergency-header">
+                    <i class="fas fa-exclamation-triangle warning-icon"></i>
+                    <h2 class="glitch-text">EMERGENCY TRIGGERED</h2>
+                    <p>Alerting contacts & police...</p>
+                    <div id="smsStatus" class="sms-status">Acquiring current location...</div>
+                </div>
+
+                <div class="recording-badge premium-glass">
+                    <div class="rec-dot"></div>
+                    <span>LIVE <span id="recTime">00:00</span></span>
+                    <i class="fas fa-broadcast-tower cloud-icon"></i>
+                </div>
+
+                <div class="countdown-wrapper">
+                    <svg class="progress-ring" viewBox="0 0 120 120">
+                        <circle class="progress-ring__bg" stroke="rgba(255,255,255,0.1)" stroke-width="8"
+                            fill="transparent" r="52" cx="60" cy="60" />
+                        <circle id="progressCircle" class="progress-ring__circle" stroke="#ff3b30" stroke-width="8"
+                            fill="transparent" r="52" cx="60" cy="60" />
+                    </svg>
+                    <div class="countdown-text" id="countdownNumber">5</div>
+                </div>
+
+                <div class="cancel-slider-container premium-glass">
+                    <p class="cancel-hint">Slide right to cancel</p>
+                    <input type="range" class="cancel-slider" id="cancelSlider" min="0" max="100" value="0">
+                </div>
+            </section>
+
+            <section id="mapScreen" class="screen">
+                <div class="screen-header">
+                    <h2>Live Tracking</h2>
+                    <p>Real-time GPS Coordinate Stream</p>
+                </div>
+
+                <div class="map-container premium-map-glow map-dark-mode">
+                    <!-- Leaflet JS Map goes here -->
+                    <div id="interactiveMap" style="width: 100%; height: 100%; z-index: 10;"></div>
+                    <div class="radar radar-blue map-overlay-pointer hidden"></div>
+                </div>
+
+                <div class="tracking-info-card premium-glass">
+                    <div class="info-row">
+                        <i class="fas fa-satellite satellite-icon"></i>
+                        <div style="flex: 1;">
+                            <h4>Exact Coordinates</h4>
+                            <p id="geoData" class="geo-text">Acquiring Satellites...</p>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <i class="fas fa-shield-alt" style="color:#10b981;"></i>
+                        <div>
+                            <h4>Network Security</h4>
+                            <p class="safe-text">E2E Protected Connection</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="contactsScreen" class="screen">
+                <div class="screen-header">
+                    <h2>Trusted Contacts</h2>
+                    <p>Priority alert network</p>
+                </div>
+
+                <div class="contacts-list" id="contactsList">
+                    <!-- Contacts generated by JavaScript localStorage -->
+                </div>
+
+                <button id="addContactBtn" class="add-contact-btn premium-btn-outline">
+                    <i class="fas fa-plus"></i> Add Route Guardian
+                </button>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Spacer -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-target="homeScreen">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-btn" data-target="mapScreen"
+                onclick="setTimeout(() => { if(window.mapInstance) window.mapInstance.invalidateSize() }, 200);">
+                <i class="fas fa-location-crosshairs"></i>
+                <span>Tracker</span>
+            </button>
+            <button class="nav-btn" data-target="contactsScreen">
+                <i class="fas fa-users-cog"></i>
+                <span>Network</span>
+            </button>
+        </nav>
+
+        <!-- Add Contact Modal Overlay -->
+        <div id="contactModal" class="modal-overlay hidden">
+            <div class="modal-content premium-glass">
+                <h3>Add Trusted Contact</h3>
+                <p>They will receive SOS SMS links with your location.</p>
+                <div style="margin-top: 15px; margin-bottom: 20px;">
+                    <input type="text" id="contactName" placeholder="Name (e.g., Mom)" class="premium-input">
+                    <input type="tel" id="contactPhone" placeholder="Phone Number" class="premium-input">
+                </div>
+                <div class="modal-actions">
+                    <button id="cancelContactBtn" class="premium-btn-outline cancel-btn-ui">Cancel</button>
+                    <button id="saveContactBtn" class="premium-btn">Save Contact</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Sensor Emergency Button -->
+        <button id="sensorBtn" class="sensor-btn" title="Sensor Emergency Trigger">
+            <div class="sensor-pulse-ring"></div>
+            <div class="sensor-icon-wrap">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <span class="sensor-label">SENSOR</span>
+        </button>
+
+        <!-- Toast Notification -->
+        <div id="alertToast" class="alert-toast hidden">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMsg">Alert dispatched!</span>
+        </div>
+
+    </div>
+
+    <!-- Leaflet Library -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Core JS Logic -->
+    <script src="app.js"></script>
+</body>
+
+</html>
